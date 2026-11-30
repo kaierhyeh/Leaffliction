@@ -9,10 +9,9 @@ import torch
 import torchvision.datasets as datasets
 from torch import nn, optim
 from torch.utils.data import DataLoader
-# from tqdm import tqdm
+from tqdm import tqdm
 
 import Augmentation as ag
-import Transformation as tr
 from model import BASE, DEVICE, LeafCNN, make_transform
 
 
@@ -118,20 +117,21 @@ def train(root: Path, n_epochs: int = 10) -> None:
     for epoch in range(n_epochs):
         model.train()                             # réactive le Dropout
         running = 0.0
-        # for data, targets in tqdm(train_loader,
-        #                           desc=f"Epoch {epoch + 1}/{n_epochs}",
-        #                           ncols=80, leave=False):
-        for data, targets in train_loader:
-            data, targets = data.to(DEVICE), targets.to(DEVICE)
-            loss = loss_func(model(data), targets)
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-            running += loss.item()
-        print(f"Epoch {epoch + 1}/{n_epochs} | "
-              f"loss {running / len(train_loader):.3f} | "
-              f"train {evaluate(model, train_loader):.1%} | "
-              f"val {evaluate(model, val_loader):.1%}")
+        with tqdm(total=len(train_loader), ncols=100,
+                  desc=f"Epoch {epoch + 1}/{n_epochs}") as bar:
+            for data, targets in train_loader:
+                data, targets = data.to(DEVICE), targets.to(DEVICE)
+                loss = loss_func(model(data), targets)
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+                running += loss.item()
+                bar.update()
+                bar.set_postfix(loss=f"{loss.item():.3f}")
+            bar.set_postfix_str("evaluating...")
+            bar.set_postfix(loss=f"{running / len(train_loader):.3f}",
+                            train=f"{evaluate(model, train_loader):.1%}",
+                            val=f"{evaluate(model, val_loader):.1%}")
 
     torch.save({"state_dict": model.state_dict(),
                 "classes": train_dataset.classes,
@@ -140,6 +140,7 @@ def train(root: Path, n_epochs: int = 10) -> None:
 
 
 def create_masked_dataset(src: Path):
+    import Transformation as tr  # plantcv/cv2 : ~1 s à importer
     chosen = ["Mask"]
     image_list = tr.list_images(src)
     tr.transform_save(image_list, src, src.parent / "aug_trans", chosen)
