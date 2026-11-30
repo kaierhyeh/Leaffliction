@@ -8,7 +8,8 @@ augmented images and highlights the leaf with image transformations.
 
 ### 1. Requirements
 
-- Python **3.12** or newer
+- Python **3.12** (not 3.13+: the pinned `scipy 1.15.3` has no wheel for 3.14
+  and would fail to build)
 - About 3 GB of free disk space (PyTorch and PlantCV are big)
 
 ### 2. Create and activate a virtual environment
@@ -16,17 +17,25 @@ augmented images and highlights the leaf with image transformations.
 A virtual environment (venv) is a private folder of Python packages for this
 project only, so nothing gets installed system-wide.
 
+With uv:
+
 ```bash
-python3 -m venv .venv          # create it once
+uv python pin 3.12
+uv sync --python 3.12
+```
+
+Without uv (needs `python3.12` installed on your system):
+
+```bash
+python3.12 -m venv .venv       # create it once
 source .venv/bin/activate      # activate it (every new terminal)
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
 Your prompt now starts with `(.venv)`. Type `deactivate` to leave it.
-
-> Using [uv](https://docs.astral.sh/uv/)? `uv sync` does all of the above,
-> then prefix commands with `uv run` (for example `uv run scripts/train.py …`).
+With uv, prefix commands with `uv run` (for example
+`uv run scripts/train.py …`) instead of activating.
 
 ### 3. Get the dataset
 
