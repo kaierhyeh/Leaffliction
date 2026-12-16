@@ -2,20 +2,36 @@
 
 This checklist summarizes the tests and verification steps required by `docs/en.subject.pdf` and the 42 peer-evaluation scale.
 
-> **Note:** Datasets (`leaves.zip`, `test_images.zip`) and trained learnings (`images_learnings.zip`) are intentionally excluded from git per project rules. Download them (or attach them to a GitHub Release) and unzip them at the repository root before running the commands below.
+> **Note:** Datasets (`leaves.zip`, `test_images.zip`) and trained learnings (`images_learnings.zip`) are intentionally excluded from git per project rules (host them as GitHub Release assets if needed). Before running the commands below, unzip `leaves.zip` and copy its `images/` folder directly to the repository root (`./images/`), and unzip `test_images.zip` at the repository root (`./test_images/`).
 
 ---
 
-## 0. Setup, Signature & Norm Check
+## 0. Setup, Signature, Norm Check & Activation
 
 ### Environment setup
-With `uv` (recommended — automatically downloads Python 3.12 and creates `.venv` without touching your system Python):
+With `uv` (recommended — automatically downloads Python 3.12 and creates .venv without touching your system Python):
 ```bash
 uv sync --python 3.12
-source .venv/bin/activate   # needed so ./scripts/... uses .venv (or prefix commands with `uv run`)
 ```
-> **Fallback (if `uv` is unavailable, requires `python3.12` on the machine):**
-> `python3.12 -m venv .venv && source .venv/bin/activate && pip install --upgrade pip && pip install -r requirements.txt`
+<details>
+<summary>Or with <code>venv</code> + <code>pip</code>.</summary>
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+</details>
+
+### Prepare the dataset
+Unzip `leaves.zip` and copy the `images/` folder inside it directly to the repository root (so `./images/` contains the class folders `Apple_healthy/`, `Grape_spot/`, etc.):
+```bash
+unzip leaves.zip
+# Ensure images/ is directly at the repo root (./images/<class_name>/)
+ls ./images
+```
 
 ### Verify dataset / learnings signature (mandatory)
 Compare the SHA-1 hash of the learnings `.zip` archive with `signature.txt`:
@@ -28,10 +44,19 @@ If the hashes differ, the evaluation fails immediately.
 
 ### Verify Python Norm (`flake8`)
 ```bash
-pip install flake8
+pip install flake8		# if you're using pip
 flake8 scripts/
+source .venv/bin/activate
 ```
 Must produce **0 warnings / 0 errors**.
+
+### Activate
+```bash
+source .venv/bin/activate
+
+# deactivate the virtual environment
+deactivate
+```
 
 ---
 
@@ -53,6 +78,7 @@ Must produce **0 warnings / 0 errors**.
 ### Single-image mode
 ```bash
 ./scripts/Augmentation.py "./images/Apple_healthy/image (1).JPG"
+rm -rf augmented_directory		# Delete the image set for test
 ```
 **Expected:**
 - Displays original + augmented variants (at least 6 types; this implementation generates 9: `Flip`, `Rotate`, `Skew`, `Shear`, `Crop`, `Distortion`, `Contrast`, `Blur`, `Projective`).
@@ -99,7 +125,11 @@ Must produce **0 warnings / 0 errors**.
 
 ### Train & bundle `.zip`
 ```bash
-./scripts/train.py ./images
+./scripts/train.py ./images		# Runs augmentation and transformation too.
+# Only training:
+./scripts/train.py -train ./images_learnings
+# For older devices:
+CUDA_VISIBLE_DEVICES="" ./scripts/train.py -train ./images_learnings
 ```
 **Expected:**
 - Splits data 80% train / 20% validation **before** augmenting (no data leakage).
@@ -108,6 +138,8 @@ Must produce **0 warnings / 0 errors**.
 ### Batch validation proof (≥ 100 images, > 90% accuracy)
 ```bash
 ./scripts/eval_train.py ./images_learnings
+# For older devices:
+CUDA_VISIBLE_DEVICES="" ./scripts/eval_train.py ./images_learnings
 ```
 **Expected:**
 - Confirms class alignment between `model.pt`, `train/`, and `validation/`.
@@ -127,6 +159,11 @@ Unzip `test_images.zip` and run predictions on individual test images:
 ./scripts/predict.py ./test_images/Unit_test2/Grape_spot.JPG
 # Specify a custom model path if needed:
 ./scripts/predict.py ./test_images/Unit_test1/Apple_healthy1.JPG -model ./images_learnings/model.pt
+
+# If the test_images is unavailable
+./scripts/predict.py ./images_learnings/exemple/Apple_rust/*
+# For old devices
+CUDA_VISIBLE_DEVICES="" ./scripts/predict.py ./images_learnings/exemple/Apple_rust/*
 ```
 **Expected:**
 - Prints predicted class to stdout.
