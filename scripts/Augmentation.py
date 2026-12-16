@@ -164,18 +164,21 @@ def projective(img: Image.Image, factor: float = 0.2) -> Image.Image:
                          fillcolor=(255, 255, 255))
 
 
-def augment_image(img: Image.Image, src: Path) -> dict:
+def augment_image(
+    img: Image.Image,
+    src: Path,
+    dst: Path = Path("augmented_directory"),
+) -> dict:
     augmentations_func = rand_augment_image()
+    out_dir = Path(dst)
     res = {}
     res.update({"Original": img})
     for name, func in augmentations_func.items():
-        p = Path("augmented_directory")
         newf = src.with_stem(f"{src.stem}_{name}")
         out = func(img)
-        # save_image(out, newf)
-        save_image(out, newf.parent / p / newf.name)
+        save_image(out, out_dir / newf.name)
         res.update({name: out})
-    save_image(img, newf.parent / p / src.name)
+    save_image(img, out_dir / src.name)
     return res
 
 
@@ -268,7 +271,7 @@ def main():
             sys.exit(1)
         try:
             fpath = Path(image.filename)
-            show_all(augment_image(image, fpath))
+            show_all(augment_image(image, fpath, Path(args.dst)))
         except (OSError, ValueError) as error:
             print(f"augment Erreur : {error}", file=sys.stderr)
             sys.exit(1)
