@@ -78,7 +78,7 @@ def main():
         show_all({"Original": image.convert("RGB"),
                   "Transformed": cv2.cvtColor(masked, cv2.COLOR_BGR2RGB)},
                  prediction)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RuntimeError, KeyError) as error:
         print(f"predict Erreur : {error}", file=sys.stderr)
         sys.exit(1)
 

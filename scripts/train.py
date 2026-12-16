@@ -208,7 +208,7 @@ def main():
             split_dataset(Path(args.src), Path(args.dst))
             ag.balance_dataset(Path(args.dst) / "train")
 
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RuntimeError) as error:
         print(f"augment Erreur : {error}", file=sys.stderr)
         sys.exit(1)
     return
