@@ -53,7 +53,7 @@ pip install -r requirements.txt
 
 ### 3. 取得資料集
 
-下載葉片資料集並解壓縮至專案根目錄，使每個病害類別各自成為一個資料夾：
+從 [**GitHub Release `v1.0.0`**](https://github.com/kaierhyeh/Leaffliction/releases/tag/v1.0.0) 下載 `leaves.zip`（或直接下載預訓練好的 `images_learnings.zip` 跳過訓練），解壓縮並將裡面的 `images/` 資料夾直接放至專案根目錄，使每個病害類別各自成為一個子資料夾：
 
 ```text
 images/
@@ -79,6 +79,8 @@ python scripts/train.py images                                      # 4. 訓練�
 python scripts/eval_train.py images_learnings                       # 5. 驗證集批次評估與防洩漏檢查
 python scripts/predict.py "images/Apple_rust/image (1).JPG"         # 6. 單張推論預測
 ```
+
+> 完整的逐步答辯與評分驗收流程請見 [`docs/evaluation.md`](./docs/evaluation.md)。
 
 ### 5. 驗證簽章（`signature.txt`）
 
@@ -259,7 +261,7 @@ With `uv`, prefix commands with `uv run` (for example `uv run scripts/train.py �
 
 ### 3. Get the dataset
 
-Download the leaves dataset and unzip it at the root of the repository, so you get one folder per class:
+Download `leaves.zip` from [**GitHub Release `v1.0.0`**](https://github.com/kaierhyeh/Leaffliction/releases/tag/v1.0.0) (or grab the pretrained `images_learnings.zip` to jump straight to evaluation/prediction), unzip it, and place the `images/` folder directly at the repository root so you get one folder per class:
 
 ```text
 images/
@@ -285,6 +287,8 @@ python scripts/train.py images                                      # 4. train
 python scripts/eval_train.py images_learnings                       # 5. evaluate & leak check
 python scripts/predict.py "images/Apple_rust/image (1).JPG"         # 6. predict
 ```
+
+> For the full step-by-step defense and verification checklist, see [`docs/evaluation.md`](./docs/evaluation.md).
 
 ### 5. Check the signature
 
