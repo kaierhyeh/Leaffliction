@@ -104,7 +104,7 @@ leaf-gau/
 ## II. 專案規範、禁止事項與現況健檢
 
 ### 1. 基礎模組與驗收標準
-依據 [`en.subject.pdf`](./en.subject.pdf)（Version 1.00），整個系統由 **前處理管線**（Part 1–3）與 **深度學習分類核心**（Part 4 + 共享模組 `model.py`）四個階段串接而成（點擊各項展開詳細驗收標準）：
+依據 [`en.subject.pdf`](./docs/en.subject.pdf)（Version 1.00），整個系統由 **前處理管線**（Part 1–3）與 **深度學習分類核心**（Part 4 + 共享模組 `model.py`）四個階段串接而成（點擊各項展開詳細驗收標準）：
 
 <details>
   <summary><strong>Part 1 — 資料集分析（<code>Distribution.py</code>）</strong>：統計各病害照片張數，發現類別不平衡</summary>
@@ -165,7 +165,7 @@ e. **嚴禁驗證集洩漏或過度擬合造假**：
 
 ## III. Part 1 & Part 2：資料集分析與資料增強
 
-### 1. 資料集分布分析 ([`scripts/Distribution.py`](../scripts/Distribution.py))
+### 1. 資料集分布分析 ([`scripts/Distribution.py`](./scripts/Distribution.py))
 - **現有實作**：
   - 使用 `pathlib.Path.iterdir()` 掃描目標目錄下的子目錄，以副檔名集合 `EXTS = {".jpg", ".jpeg", ".png"}`（不分大小寫）過濾圖片。
   - 利用 `directory.name.partition('_')` 拆出植物種類（如 `Apple`、`Grape`），建立 `fruitdict[fruit][directory.name] = len(images)`。
@@ -173,7 +173,7 @@ e. **嚴禁驗證集洩漏或過度擬合造假**：
 - **可選微調建議**：
   - 使用 `sorted()` 固定子目錄排序以維持顏色與長條順序一致；若希望支援傳入兩層巢狀根目錄（如 `leaves/` 內含 `Apple/Apple_healthy/`），可改用遞迴尋找含圖片的葉節點目錄。
 
-### 2. 幾何與光度資料增強 ([`scripts/Augmentation.py`](../scripts/Augmentation.py))
+### 2. 幾何與光度資料增強 ([`scripts/Augmentation.py`](./scripts/Augmentation.py))
 資料增強的核心目的是：**「把有限的照片變出各種真實世界可能遇到的拍攝變化」**，一方面補齊少數類別張數，另一方面強迫 CNN 學會辨識**病斑本質**，而不是死背「葉子尖端一定朝右上角」或「光線一定很亮」。
 
 本專案以 Pillow + NumPy 自行實作了 **9 種**變換（超越規範最低 6 種要求），可分為**幾何形變（7 種）**與**光度／畫質（2 種）**：
@@ -214,7 +214,7 @@ $$x_{\text{src}} = \text{clip}\!\left(x + A_x \sin\!\left(\frac{2\pi y}{h/2}\rig
   - 即使遇到極端不平衡（需要 $n_i > 9$，如 1 張對 20 張），也不會觸發 `ValueError` 或覆寫舊檔。
   - *實務挑選提醒*：`Flip`、`Rotate`、`Crop`、`Contrast` 最安全有效；`Blur` 與透視類（`Skew`/`Projective`/`Distortion`）須控制強度，避免抹除細小病斑或引入過多白色補邊；應避免大幅度色相（Hue）偏移，以免破壞病害關鍵顏色訊號。
 - **核心原則：先切分、再增強（Split BEFORE Augment）**：
-  本專案在 [`scripts/train.py`](../scripts/train.py) 中正確實踐了防資料洩漏順序：
+  本專案在 [`scripts/train.py`](./scripts/train.py) 中正確實踐了防資料洩漏順序：
   1. 先執行 `split_dataset()` 將原始資料按類別分層切分為 `80% train` 與 `20% validation`（固定 `seed=40`）。
   2. **僅對 `train/` 目錄執行 `ag.balance_dataset()`**，完全不觸碰 `validation/`。
   - 若先增強再切分，同一片葉子的原圖與旋轉圖會分別落入訓練集與驗證集，造成驗證準確率虛高（即 Subject 第 10 頁警告的 *"results look suspicious"*）。
@@ -224,7 +224,7 @@ $$x_{\text{src}} = \text{clip}\!\left(x + A_x \sin\!\left(\frac{2\pi y}{h/2}\rig
 ## IV. Part 3：PlantCV 影像轉換與特徵提取
 
 ### 1. 為什麼使用 CIE-LAB 色彩空間而非純 RGB？
-在葉片影像分析中，RGB 三通道高度耦合「亮度（光影）」與「色相」，陰影會導致綠色葉片與灰白背景在 RGB 難以切分。本專案 [`scripts/Transformation.py`](../scripts/Transformation.py) 採用 **CIE-LAB 色彩空間**實現高精度的去背與病斑提取：
+在葉片影像分析中，RGB 三通道高度耦合「亮度（光影）」與「色相」，陰影會導致綠色葉片與灰白背景在 RGB 難以切分。本專案 [`scripts/Transformation.py`](./scripts/Transformation.py) 採用 **CIE-LAB 色彩空間**實現高精度的去背與病斑提取：
 
 - **`b` 通道（藍 ↔ 黃軸）用於葉片去背（`masker`）**：
   - 植物葉片富含葉綠素與類胡蘿蔔素，在 `b` 通道呈現高數值（偏黃）；灰白色背景則趨近中性值。
@@ -262,7 +262,7 @@ $$x_{\text{src}} = \text{clip}\!\left(x + A_x \sin\!\left(\frac{2\pi y}{h/2}\rig
 
 ## V. Part 4：深度學習分類模型與訓練推論
 
-### 1. `LeafCNN` 網路架構與特徵維度推導 ([`scripts/model.py`](../scripts/model.py))
+### 1. `LeafCNN` 網路架構與特徵維度推導 ([`scripts/model.py`](./scripts/model.py))
 專案將 `LeafCNN` 網路定義、圖片縮放與正規化統一抽離至共享模組 `model.py`，讓 `train.py` 與 `predict.py` 共用同一份結構，確保「訓練怎麼看圖，預測就怎麼看圖」。
 
 **`LeafCNN`（4 層卷積神經網路）如何看懂葉子？**
@@ -286,14 +286,14 @@ $$x_{\text{src}} = \text{clip}\!\left(x + A_x \sin\!\left(\frac{2\pi y}{h/2}\rig
 | **FC2**: `Linear(256 → num_classes)` | `(num_classes,)` | 輸出各類別分數，搭配 `CrossEntropyLoss` |
 
 ### 2. 訓練集統計量正規化 (`channel_stats`)
-在 [`scripts/train.py`](../scripts/train.py) 中，`channel_stats(root / "train")` 以單趟串流公式計算**訓練集**所有像素的 RGB 三通道均值 $\mu_c$ 與標準差 $\sigma_c$：
+在 [`scripts/train.py`](./scripts/train.py) 中，`channel_stats(root / "train")` 以單趟串流公式計算**訓練集**所有像素的 RGB 三通道均值 $\mu_c$ 與標準差 $\sigma_c$：
 $$\mu_c = \frac{1}{N}\sum_{i=1}^{N} x_{i,c}, \qquad \sigma_c = \sqrt{\frac{1}{N}\sum_{i=1}^{N} x_{i,c}^2 - \mu_c^2}$$
 - **防洩漏設計**：僅用 `train/` 計算統計量，再套用至 `validation/` 與 `predict.py`。
 - **模型自包含封裝**：`model.pt` 同時儲存 `state_dict`、`classes`、`mean`、`std`，確保推論階段不依賴外部硬編碼參數。
 
 ### 3. 完整生命週期：訓練 → 儲存 → 預測
 
-#### (1) 訓練（[`scripts/train.py`](../scripts/train.py)）
+#### (1) 訓練（[`scripts/train.py`](./scripts/train.py)）
 整個流程嚴格遵守**防資料洩漏（No Data Leakage）**原則：
 1. **先切分考卷（`split_dataset`）**：先把原始資料依每個類別隨機切成 `80% train`（練習題）與 `20% validation`（模擬考，完全不動）。
 2. **只增強練習題（`ag.balance_dataset`）**：只把 `train/` 裡張數較少的病害用增強補齊，兼顧各類別學習權重與防過擬合，同時避免同一片葉子的原圖和旋轉圖分別跑到訓練集與驗證集（詳見 [III.3 類別平衡理由](#3-類別平衡演算法與資料洩漏防護-data-leakage)）。
@@ -305,13 +305,13 @@ $$\mu_c = \frac{1}{N}\sum_{i=1}^{N} x_{i,c}, \qquad \sigma_c = \sqrt{\frac{1}{N}
    - `loss.backward()`：**檢討哪裡觀念錯**（反向傳播算出每個權重的修正方向）。
    - `optimizer.step()`：**更新筆記**（`Adam` 優化器實際微調權重）。
 
-#### (2) 儲存與打包（[`scripts/train.py`](../scripts/train.py#L136-L174)）
+#### (2) 儲存與打包（[`scripts/train.py`](./scripts/train.py#L136-L174)）
 訓練結束後，透過 `torch.save({...}, root / "model.pt")` 將四樣關鍵資產打包進同一個自包含（Self-contained）的 `.pt` 檔案，並呼叫 `make_zip()` 連同 `train/`、`validation/` 與 `exemple/` 一起壓縮成 `<dir>_learnings.zip`：
 - **`state_dict`**：網路裡所有學好的數字權重（大腦記憶）。
 - **`classes`**：類別編號對照表（如 `0 → Apple_Black_rot`, `1 → Apple_healthy`），讓輸出從數字轉回病害名稱。
 - **`mean` / `std`**：訓練時算出的正規化尺規，確保未來預測新照片時用完全一致的標準縮放數值。
 
-#### (3) 預測（[`scripts/predict.py`](../scripts/predict.py)）
+#### (3) 預測（[`scripts/predict.py`](./scripts/predict.py)）
 1. **載入大腦（`load_model`）**：讀取 `model.pt`（預設 `images_learnings/model.pt`，可用 `-model` 指定）→ 用 `len(classes)` 建立空殼 `LeafCNN` → 灌入 `state_dict` 權重 → 呼叫 `model.eval()`（**進入考試模式，關閉 Dropout**）→ 用存好的 `mean`/`std` 重建前處理管線。
 2. **單張推論與視覺化（`predict` + `show_all`）**：
    - 把輸入圖片轉成 RGB → 套用 `transform` 變成 `[3, 128, 128]` → `.unsqueeze(0)` 加上 batch 維度變成 `[1, 3, 128, 128]`。
@@ -369,12 +369,12 @@ $$\mu_c = \frac{1}{N}\sum_{i=1}^{N} x_{i,c}, \qquad \sigma_c = \sqrt{\frac{1}{N}
 ```
 
 ### 各模組職責一覽
-1. **[`scripts/Distribution.py`](../scripts/Distribution.py)**：掃描類別目錄並按植物種類分組，獨立輸出長條圖與圓餅圖以視覺化類別不平衡。
-2. **[`scripts/Augmentation.py`](../scripts/Augmentation.py)**：提供 9 種幾何/光度影像增強函式、`augment_image()` 單圖展示存檔、以及支援多輪洗牌的 `balance_dataset()` 供資料集平衡與 `train.py` 呼叫。
-3. **[`scripts/Transformation.py`](../scripts/Transformation.py)**：封裝 PlantCV LAB 去背、ROI 篩選、形態分析、擬地標、病斑比例標註、Canny 邊緣與 9 通道色彩直方圖，支援單圖檢視與多進程批次轉換。
-4. **[`scripts/model.py`](../scripts/model.py)**：集中管理硬體加速裝置偵測（CUDA / MPS / CPU）、影像張量轉換與正規化工具 `make_transform()`，以及 4 層卷積網路 `LeafCNN`。
-5. **[`scripts/train.py`](../scripts/train.py)**：協調任意深度類別偵測（`find_classes`）、分層切分、訓練集平衡、像素均值/標準差統計、逐 epoch 訓練評估、`model.pt` 儲存與 `.zip` 打包。
-6. **[`scripts/predict.py`](../scripts/predict.py)**：載入 `model.pt` checkpoint，對指定單張葉片影像進行前處理、推論分類，並並排顯示原圖與 PlantCV 去背轉換圖。
+1. **[`scripts/Distribution.py`](./scripts/Distribution.py)**：掃描類別目錄並按植物種類分組，獨立輸出長條圖與圓餅圖以視覺化類別不平衡。
+2. **[`scripts/Augmentation.py`](./scripts/Augmentation.py)**：提供 9 種幾何/光度影像增強函式、`augment_image()` 單圖展示存檔、以及支援多輪洗牌的 `balance_dataset()` 供資料集平衡與 `train.py` 呼叫。
+3. **[`scripts/Transformation.py`](./scripts/Transformation.py)**：封裝 PlantCV LAB 去背、ROI 篩選、形態分析、擬地標、病斑比例標註、Canny 邊緣與 9 通道色彩直方圖，支援單圖檢視與多進程批次轉換。
+4. **[`scripts/model.py`](./scripts/model.py)**：集中管理硬體加速裝置偵測（CUDA / MPS / CPU）、影像張量轉換與正規化工具 `make_transform()`，以及 4 層卷積網路 `LeafCNN`。
+5. **[`scripts/train.py`](./scripts/train.py)**：協調任意深度類別偵測（`find_classes`）、分層切分、訓練集平衡、像素均值/標準差統計、逐 epoch 訓練評估、`model.pt` 儲存與 `.zip` 打包。
+6. **[`scripts/predict.py`](./scripts/predict.py)**：載入 `model.pt` checkpoint，對指定單張葉片影像進行前處理、推論分類，並並排顯示原圖與 PlantCV 去背轉換圖。
 
 <br/>
 
@@ -498,7 +498,7 @@ leaf-gau/
 ## II. Subject Rules, Restrictions & Compliance Audit
 
 ### 1. Mandatory Modules & Acceptance Criteria
-Per [`en.subject.pdf`](./en.subject.pdf) (Version 1.00), four mandatory parts are required:
+Per [`en.subject.pdf`](./docs/en.subject.pdf) (Version 1.00), four mandatory parts are required:
 a. **Part 1 — Dataset Analysis (`Distribution.[ext]`)**: Accepts a directory argument, scans subdirectories for images, and displays pie charts and bar charts **for each plant type**, labeling columns/slices with subdirectory names across all directories in the dataset.
 b. **Part 2 — Data Augmentation (`Augmentation.[ext]`)**:
    - Single-image mode: Displays and saves **6 augmentation types** named `<original_stem>_<AugmentationType><ext>` (e.g. `image (1)_Flip.JPG`).
@@ -540,7 +540,7 @@ e. **No Validation Leakage / Suspicious Overfitting**:
 
 ## III. Part 1 & Part 2: Dataset Analysis & Data Augmentation
 
-### 1. Dataset Distribution Analysis ([`scripts/Distribution.py`](../scripts/Distribution.py))
+### 1. Dataset Distribution Analysis ([`scripts/Distribution.py`](./scripts/Distribution.py))
 - **Current Implementation**:
   - Scans subdirectories using `Path.iterdir()` and filters valid images case-insensitively (`EXTS = {".jpg", ".jpeg", ".png"}`).
   - Groups class folders by plant prefix (`directory.name.partition('_')`) into `fruitdict[fruit][directory.name] = len(images)`.
@@ -548,7 +548,7 @@ e. **No Validation Leakage / Suspicious Overfitting**:
 - **Optional Polish**:
   - Wrap `p.iterdir()` with `sorted()` for deterministic bar ordering, or walk recursively if passing a two-level nested root folder.
 
-### 2. Geometric & Photometric Augmentation ([`scripts/Augmentation.py`](../scripts/Augmentation.py))
+### 2. Geometric & Photometric Augmentation ([`scripts/Augmentation.py`](./scripts/Augmentation.py))
 Data augmentation expands limited photos into realistic real-world capture variations—balancing minority classes while forcing the CNN to learn **true disease symptoms** rather than memorizing leaf orientation or lighting.
 
 The project implements **9 custom augmentations** (exceeding the required 6) using Pillow and NumPy, split into **7 geometric** and **2 photometric/quality** transforms:
@@ -587,7 +587,7 @@ $$x_{\text{src}} = \text{clip}\!\left(x + A_x \sin\!\left(\frac{2\pi y}{h/2}\rig
   Given majority class count $T$ and current class count $N$, `ratio, extra = divmod(T - N, N)` allocates $n_i = \text{ratio} + \mathbb{1}[i < \text{extra}]$ augmentations per original image. Using `turn, j = divmod(k, len(names))` with a fresh `random.shuffle(names)` each turn and indexed suffixes (`_Flip1`, `_Crop2`) from turn 1 onward guarantees even variety and handles extreme imbalance ($n_i > 9$) without collisions or `ValueError`.
   - *Practical selection note*: `Flip`, `Rotate`, `Crop`, and `Contrast` preserve lesion coloration cleanly; `Blur` and warps (`Skew`/`Projective`/`Distortion`) should stay moderate to avoid erasing fine lesions or introducing large white borders; strong hue shifts should be avoided since color is a primary disease cue.
 - **Split BEFORE Augment (Zero Data Leakage)**:
-  [`scripts/train.py`](../scripts/train.py) enforces the correct pipeline order:
+  [`scripts/train.py`](./scripts/train.py) enforces the correct pipeline order:
   1. `split_dataset()` performs a stratified 80/20 split into `train/` and `validation/` (`seed=40`).
   2. `ag.balance_dataset()` runs **exclusively on `train/`**, leaving `validation/` completely untouched.
   - Augmenting prior to splitting leaks near-duplicate variants of the same leaf into both splits, artificially inflating validation accuracy.
@@ -597,7 +597,7 @@ $$x_{\text{src}} = \text{clip}\!\left(x + A_x \sin\!\left(\frac{2\pi y}{h/2}\rig
 ## IV. Part 3: PlantCV Image Transformations & Feature Extraction
 
 ### 1. Why CIE-LAB Instead of Raw RGB?
-In raw RGB, lighting/shadows are entangled with color channels, making thresholding brittle. [`scripts/Transformation.py`](../scripts/Transformation.py) leverages **CIE-LAB**, which separates lightness (`L`) from chromaticity (`a`: green–red, `b`: blue–yellow):
+In raw RGB, lighting/shadows are entangled with color channels, making thresholding brittle. [`scripts/Transformation.py`](./scripts/Transformation.py) leverages **CIE-LAB**, which separates lightness (`L`) from chromaticity (`a`: green–red, `b`: blue–yellow):
 
 - **LAB `b` channel for leaf segmentation (`masker`)**:
   - Leaves contain chlorophyll/carotenoids with strong yellow-axis response, cleanly separating from neutral gray backgrounds.
@@ -635,7 +635,7 @@ Single-image mode (`./Transformation.py <image>`) displays **Original + 7 transf
 
 ## V. Part 4: Deep Learning Classification & Inference
 
-### 1. `LeafCNN` Architecture & Tensor Dimensionality ([`scripts/model.py`](../scripts/model.py))
+### 1. `LeafCNN` Architecture & Tensor Dimensionality ([`scripts/model.py`](./scripts/model.py))
 `LeafCNN` is a custom 4-block convolutional neural network operating on $128 \times 128 \times 3$ RGB tensors:
 
 | Layer | Output Shape `(C, H, W)` | Role |
@@ -650,23 +650,23 @@ Single-image mode (`./Transformation.py <image>`) displays **Original + 7 transf
 | **FC2**: `Linear(256 → num_classes)` | `(num_classes,)` | Class logits optimized with `CrossEntropyLoss` |
 
 ### 2. Training-Only Channel Normalization (`channel_stats`)
-[`scripts/train.py`](../scripts/train.py) computes exact per-channel mean $\mu_c$ and standard deviation $\sigma_c$ strictly over `train/`:
+[`scripts/train.py`](./scripts/train.py) computes exact per-channel mean $\mu_c$ and standard deviation $\sigma_c$ strictly over `train/`:
 $$\mu_c = \frac{1}{N}\sum_{i=1}^{N} x_{i,c}, \qquad \sigma_c = \sqrt{\frac{1}{N}\sum_{i=1}^{N} x_{i,c}^2 - \mu_c^2}$$
 These statistics are saved inside `model.pt` alongside `state_dict` and `classes`, guaranteeing identical preprocessing during validation and inference with zero validation leakage.
 
 ### 3. End-to-End Lifecycle: Train → Save → Predict
 
-#### (1) Training ([`scripts/train.py`](../scripts/train.py))
+#### (1) Training ([`scripts/train.py`](./scripts/train.py))
 Strictly follows the **No Data Leakage** order:
 1. **Stratified Split (`split_dataset`)**: Randomly splits each class into `80% train` and `20% validation` (untouched).
 2. **Train-Only Balancing (`ag.balance_dataset`)**: Augments only minority classes inside `train/`.
 3. **Normalization Stats (`channel_stats`)**: Computes RGB `mean` and `std` strictly over `train/`.
 4. **Optimization Loop (`train`)**: Iterates over mini-batches (`batch_size=64`) running the core 5-step PyTorch cycle: `model(data)` (forward pass) → `loss_func(...)` (`CrossEntropyLoss`) → `optimizer.zero_grad()` → `loss.backward()` (backprop) → `optimizer.step()` (`Adam`).
 
-#### (2) Saving & Bundling ([`scripts/train.py`](../scripts/train.py#L136-L174))
+#### (2) Saving & Bundling ([`scripts/train.py`](./scripts/train.py#L136-L174))
 Saves a self-contained `model.pt` via `torch.save(...)` bundling `state_dict`, `classes`, and `mean`/`std`, then zips `model.pt` together with `train/`, `validation/`, and `exemple/` into `<dir>_learnings.zip` via `make_zip()`.
 
-#### (3) Prediction ([`scripts/predict.py`](../scripts/predict.py))
+#### (3) Prediction ([`scripts/predict.py`](./scripts/predict.py))
 1. **`load_model()`**: Loads `model.pt` (default `images_learnings/model.pt`, overridable via `-model`), instantiates `LeafCNN(len(classes))`, loads `state_dict`, switches to `model.eval()`, and rebuilds `make_transform(mean, std)`.
 2. **`predict()` + `show_all()`**: Converts input to RGB, transforms to `[1, 3, 128, 128]`, runs `model(x)` under `torch.no_grad()`, prints `classes[scores.argmax(1).item()]`, and renders **Original** alongside **Transformed** (`Transformation.transform(args.image, ["Mask"])`).
 
@@ -721,12 +721,12 @@ Saves a self-contained `model.pt` via `torch.save(...)` bundling `state_dict`, `
 ```
 
 ### Module Summary
-1. **[`scripts/Distribution.py`](../scripts/Distribution.py)**: Scans class directories, groups by plant prefix, and renders per-plant bar and pie charts.
-2. **[`scripts/Augmentation.py`](../scripts/Augmentation.py)**: Implements 9 custom geometric/photometric augmentations, single-image preview/export, and multi-turn `balance_dataset()`.
-3. **[`scripts/Transformation.py`](../scripts/Transformation.py)**: Implements the PlantCV LAB segmentation, ROI, morphology, pseudolandmarks, lesion ratio, Canny edge, and 9-channel color histogram pipeline with multiprocessing batch export.
-4. **[`scripts/model.py`](../scripts/model.py)**: Shared `DEVICE` selection, `BASE`/`make_transform()` preprocessing, and `LeafCNN` network definition.
-5. **[`scripts/train.py`](../scripts/train.py)**: Coordinates arbitrary-depth class discovery (`find_classes`), stratified splitting, train-only balancing, channel normalization statistics, per-epoch training/evaluation, `model.pt` serialization, and `.zip` archiving.
-6. **[`scripts/predict.py`](../scripts/predict.py)**: Loads `model.pt`, predicts the disease of a single leaf image, and displays Original + PlantCV Mask side by side.
+1. **[`scripts/Distribution.py`](./scripts/Distribution.py)**: Scans class directories, groups by plant prefix, and renders per-plant bar and pie charts.
+2. **[`scripts/Augmentation.py`](./scripts/Augmentation.py)**: Implements 9 custom geometric/photometric augmentations, single-image preview/export, and multi-turn `balance_dataset()`.
+3. **[`scripts/Transformation.py`](./scripts/Transformation.py)**: Implements the PlantCV LAB segmentation, ROI, morphology, pseudolandmarks, lesion ratio, Canny edge, and 9-channel color histogram pipeline with multiprocessing batch export.
+4. **[`scripts/model.py`](./scripts/model.py)**: Shared `DEVICE` selection, `BASE`/`make_transform()` preprocessing, and `LeafCNN` network definition.
+5. **[`scripts/train.py`](./scripts/train.py)**: Coordinates arbitrary-depth class discovery (`find_classes`), stratified splitting, train-only balancing, channel normalization statistics, per-epoch training/evaluation, `model.pt` serialization, and `.zip` archiving.
+6. **[`scripts/predict.py`](./scripts/predict.py)**: Loads `model.pt`, predicts the disease of a single leaf image, and displays Original + PlantCV Mask side by side.
 
 <br/>
 

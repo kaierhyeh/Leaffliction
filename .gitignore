@@ -1,17 +1,18 @@
-# --- Dataset & learnings (interdit sur le repo, seule signature.txt est rendue) ---
+# --- Dataset & learnings (excluded from git; only signature.txt is tracked) ---
 *.zip
 leaves/
 leaves_learnings/
 images/
+images_learnings/
+*_learnings/
+augmented_directory/
+test_images/
+dst_directory/
 *.pt
 *.pth
 *.h5
 *.keras
 *.pkl
-
-# --- Sujet ---
-en.subject.pdf
-*.pdf
 
 # --- Python ---
 __pycache__/
@@ -28,7 +29,7 @@ env/
 dist/
 build/
 
-# --- Divers ---
+# --- Misc ---
 .DS_Store
 typescript
 *.log
