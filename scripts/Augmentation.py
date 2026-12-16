@@ -9,6 +9,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from tqdm import tqdm
 
 EXTS = {".jpg", ".jpeg", ".png"}
 
@@ -215,7 +216,8 @@ def images_by_class(root: Path) -> dict[Path, list[Path]]:
     return dict(classes)
 
 
-def balance_class(files: list[Path], target: int, augmentations: dict) -> None:
+def balance_class(files: list[Path], target: int,
+                  augmentations: dict, bar=None) -> None:
     """Augment the originals of one class until it holds `target` images."""
     ratio, extra = divmod(target - len(files), len(files))
     names = list(augmentations)
@@ -231,14 +233,18 @@ def balance_class(files: list[Path], target: int, augmentations: dict) -> None:
             tag = names[j] + (str(turn) if turn else "")
             save_image(augmentations[names[j]](original),
                        path.with_stem(f"{path.stem}_{tag}"))
+            if bar is not None:
+                bar.update()
 
 
 def balance_dataset(root: Path) -> None:
     classes = images_by_class(root)
     target = max(len(files) for files in classes.values())
+    total = sum(target - len(files) for files in classes.values())
     augmentations = rand_augment_image()
-    for files in classes.values():
-        balance_class(files, target, augmentations)
+    with tqdm(total=total, ncols=100, desc="Augmenting", unit="img") as bar:
+        for files in classes.values():
+            balance_class(files, target, augmentations, bar)
 
 
 def show_all(images: dict):

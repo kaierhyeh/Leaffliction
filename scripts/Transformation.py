@@ -11,6 +11,7 @@ import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 from plantcv import plantcv as pcv
+from tqdm import tqdm
 # from plantcv.parallel import WorkflowInputs
 
 EXTS = {".jpg", ".jpeg", ".png"}
@@ -168,9 +169,11 @@ def transform_save(files: list[Path], srcname, dstname, chosen):
     dst.mkdir(parents=True, exist_ok=True)
     if not os.access(dst, os.W_OK | os.X_OK):
         raise PermissionError(f"{dst}: no write permission")
+    worker = partial(process_one, src=src, dst=dst, chosen=chosen)
     with ProcessPoolExecutor() as pool:
-        list(pool.map(partial(process_one, src=src, dst=dst, chosen=chosen),
-                      files, chunksize=64))
+        list(tqdm(pool.map(worker, files, chunksize=16),
+                  total=len(files), ncols=100,
+                  desc="Transforming", unit="img"))
 
 
 def save_image(img: np.ndarray, dst: Path) -> None:
