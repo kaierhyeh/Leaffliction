@@ -176,6 +176,8 @@ e. **嚴禁驗證集洩漏或過度擬合造假**：
 - **可選微調建議**：
   - 使用 `sorted()` 固定子目錄排序以維持顏色與長條順序一致；若希望支援傳入兩層巢狀根目錄（如 `leaves/` 內含 `Apple/Apple_healthy/`），可改用遞迴尋找含圖片的葉節點目錄。
 
+![原始資料集分布（平衡前）](./img/distribution_raw.png)
+
 ### 2. 幾何與光度資料增強 ([`scripts/Augmentation.py`](../scripts/Augmentation.py))
 資料增強的核心目的是：**「把有限的照片變出各種真實世界可能遇到的拍攝變化」**，一方面補齊少數類別張數，另一方面強迫 CNN 學會辨識**病斑本質**，而不是死背「葉子尖端一定朝右上角」或「光線一定很亮」。
 
@@ -206,7 +208,11 @@ $$x_{\text{src}} = \text{clip}\!\left(x + A_x \sin\!\left(\frac{2\pi y}{h/2}\rig
 
 > 💡 **單圖模式輸出說明**：執行 `./scripts/Augmentation.py <image>` 時，每種增強只計算一次 `out = func(img)`，同時用於視窗展示並儲存在該圖片旁的 `augmented_directory/` 資料夾中（不會汙染原始類別目錄）。
 
+![單張 9 種資料增強效果](./img/augmentation.jpg)
+
 ### 3. 類別平衡演算法與資料洩漏防護 (Data Leakage)
+
+![資料增強平衡後之類別分布](./img/distribution_balanced.png)
 - **為什麼需要「把 `train/` 裡張數較少的病害用增強補齊」？**
   1. **避免多數類霸權（Majority Class Bias）**：當資料集極度不平衡（例如 `Apple_healthy` 有 1,640 張，而 `Apple_cedar_apple_rust` 僅 275 張）時，多數類在 `CrossEntropyLoss` 中主導梯度更新，模型即使偏向猜測多數類也能拿到不錯的總分，導致少數病害的召回率（Recall）嚴重下滑。補齊後能讓每個類別在每個 epoch 獲得均等的學習權重。
   2. **為什麼用「增強」而非直接複製原圖？**：單純把原圖複製數份只會讓模型死背特定照片的背景與雜訊（Overfitting）；透過幾何與光度變換生成「**病害語意相同、拍攝條件不同**」的新樣本，才能在補齊數量的同時強化泛化能力。
@@ -252,6 +258,10 @@ $$x_{\text{src}} = \text{clip}\!\left(x + A_x \sin\!\left(\frac{2\pi y}{h/2}\rig
 | 6 | `Disease` | `-disease` | LAB `a` 通道擷取紅/棕病斑輪廓並標註受感染面積百分比 |
 | 7 | `Edges` | `-edges` | 對白底去背葉片執行 Canny 邊緣偵測（`pcv.canny_edge_detect`） |
 | 8 | `Color histogram` | *(單圖自動顯示)* | 僅在葉片遮罩內計算 BGR (3) + HSV (3) + LAB (3) 共 9 通道像素強度佔比（%）分布曲線 |
+
+![PlantCV 7 種影像特徵轉換](./img/transformation.jpg)
+
+![9 通道葉片色彩直方圖](./img/color_histogram.png)
 
 ### 3. 多核心平行批次處理與邊界防護
 - **效能與穩定性亮點**：
@@ -325,6 +335,8 @@ $$\mu_c = \frac{1}{N}\sum_{i=1}^{N} x_{i,c}, \qquad \sigma_c = \sqrt{\frac{1}{N}
 - **已驗證成果**：
   - 完整 8 類葉片資料集（每類平衡至 1,312 張訓練圖）上，**Validation 準確率達 `96.12%`（共 `1,442` 張未見原圖，且 8 個類別各自準確率皆 $\ge 94\%$）**，大幅超越 Subject 要求的 `> 90%`（$\ge 100$ 張）。
   - 已支援一鍵式 Subject CLI：`./scripts/train.py <dir>`（整合 `find_classes()` 任意深度類別掃描、切分、僅平衡 `train/`、每 epoch 輸出指標、`make_zip()` 打包）與 `./scripts/predict.py <image>`。
+
+![eval_train.py 批次驗證與零洩漏檢查結果](./img/eval_result.png)
 - **可選進階強化（不影響現有已驗證模型與 `signature.txt`）**：
   1. **極小測試集防呆**：`split_dataset()` 中 `cut = int(len(files) * val_ratio)` 若遇答辯小資料集（單類 $< 5$ 張圖）會切出 `0` 張驗證圖，建議改為 `max(1, int(len(files) * val_ratio))`（當 `len(files) >= 2`）。
   2. **安全載入強化**：`predict.py` 已補齊 `RuntimeError` 與 `KeyError` 異常攔截；若需消除 PyTorch 安全提示，可另於 `torch.load()` 加上 `weights_only=True`。
@@ -555,6 +567,8 @@ e. **No Validation Leakage / Suspicious Overfitting**:
 - **Optional Polish**:
   - Wrap `p.iterdir()` with `sorted()` for deterministic bar ordering, or walk recursively if passing a two-level nested root folder.
 
+![Raw dataset distribution before balancing](./img/distribution_raw.png)
+
 ### 2. Geometric & Photometric Augmentation ([`scripts/Augmentation.py`](../scripts/Augmentation.py))
 Data augmentation expands limited photos into realistic real-world capture variations—balancing minority classes while forcing the CNN to learn **true disease symptoms** rather than memorizing leaf orientation or lighting.
 
@@ -585,7 +599,11 @@ $$x_{\text{src}} = \text{clip}\!\left(x + A_x \sin\!\left(\frac{2\pi y}{h/2}\rig
 
 > 💡 **Single-Image Output Behavior**: Running `./scripts/Augmentation.py <image>` computes `out = func(img)` once per transform, displaying the exact same variants saved into `<image_dir>/augmented_directory/` without polluting the original class directory.
 
+![Nine custom data augmentations on a single leaf](./img/augmentation.jpg)
+
 ### 3. Class Balancing Algorithm & Data Leakage Prevention
+
+![Balanced class distribution after augmentation](./img/distribution_balanced.png)
 - **Why Augment Minority Classes Strictly Inside `train/`?**
   1. **Prevent Majority Class Bias**: Under severe class imbalance (e.g., 1,640 `Apple_healthy` vs. 275 `Apple_cedar_apple_rust`), majority classes dominate `CrossEntropyLoss` gradients, hurting minority-disease recall. Balancing gives every disease class equal learning weight per epoch.
   2. **Why Augment Instead of Duplicating Raw Images?**: Copying identical images encourages memorization of specific backgrounds (overfitting); geometric and photometric augmentations create semantically equivalent yet visually varied samples that improve generalization.
@@ -629,6 +647,10 @@ Single-image mode (`./Transformation.py <image>`) displays **Original + 7 transf
 | 6 | `Disease` | `-disease` | Extracts brown/red lesions on LAB `a` channel and annotates affected area % |
 | 7 | `Edges` | `-edges` | Canny edge detection (`pcv.canny_edge_detect`) on the white-masked leaf |
 | 8 | `Color histogram` | *(auto on single image)* | Masked leaf pixel intensity distribution (%) across BGR (3) + HSV (3) + LAB (3) channels |
+
+![PlantCV 7-transform feature extraction grid](./img/transformation.jpg)
+
+![9-channel leaf color histogram](./img/color_histogram.png)
 
 ### 3. Multi-Core Batch Processing & Edge-Case Guards
 - **Strengths**:
@@ -681,6 +703,8 @@ Saves a self-contained `model.pt` via `torch.save(...)` bundling `state_dict`, `
 - **Verified Results**:
   - On the full 8-class leaf dataset (balanced to 1,312 training images per class), the trained model achieves **96.12% validation accuracy across 1,442 unseen originals (every class $\ge 94\%$)**—well above the Subject's $> 90\%$ ($\ge 100$ images) threshold.
   - All-in-one Subject CLIs (`./scripts/train.py <dir>` with `find_classes()` + per-epoch metrics + `make_zip()`, and `./scripts/predict.py <image>`) are implemented and verified.
+
+![eval_train.py batch validation and leakage report](./img/eval_result.png)
 - **Optional Future Polish (without altering the signed `.zip`)**:
   1. **Tiny-Dataset Split Guard**: In `split_dataset()`, use `max(1, int(len(files) * val_ratio))` (for `len(files) >= 2`) so classes with `< 5` images during a mini-dataset defense test still appear in `validation/`.
   2. **Safe Checkpoint Loading**: `predict.py` already catches `RuntimeError` and `KeyError`; optionally pass `weights_only=True` to `torch.load()` to silence PyTorch's pickle warning.

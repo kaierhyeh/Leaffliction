@@ -103,6 +103,8 @@ python scripts/Distribution.py <dataset_dir>
 
 你會立刻發現資料集存在明顯的類別不平衡：少數類別照片偏少，若直接訓練會導致模型偏向多數類別，這正是下一步資料增強的動機。
 
+![原始資料集分布（平衡前）](./docs/img/distribution_raw.png)
+
 ### `scripts/Augmentation.py` — 以現有影像擴增新樣本
 
 ```bash
@@ -114,6 +116,10 @@ python scripts/Augmentation.py -src <dataset_dir> -dst <output_dir>   # 平衡�
 
 - **單張圖片模式**：顯示原圖與 9 種變體（Flip、Rotate、Skew、Shear、Crop、Distortion、Contrast、Blur、Projective），並存至 `-dst` 指定目錄（預設為目前工作目錄下的 `./augmented_directory/`，不會污染原始資料集）。
 - **資料集平衡模式**：先將來源資料集複製到 `-dst`，再對少數類別隨機補齊增強影像，直到所有類別的圖片數量都與最大類別相等。
+
+![單張 9 種資料增強效果](./docs/img/augmentation.jpg)
+
+![資料增強平衡後之類別分布](./docs/img/distribution_balanced.png)
 
 ### `scripts/Transformation.py` — 提取葉片與病斑特徵
 
@@ -137,6 +143,8 @@ python scripts/Transformation.py -src <dir> -dst <dir> [-mask -blur …]
 同時會繪製 **9 通道色彩直方圖**（RGB / HSV / LAB），呈現葉片各色域像素強度分布；染病葉片往往比健康葉片出現更多黃褐與紅色區間。
 
 加上 `-src` / `-dst` 時，會利用所有 CPU 核心平行轉換整個資料夾並輸出結果（預設全部轉換，亦可透過旗標指定單項）。
+
+![PlantCV 7 種影像特徵轉換](./docs/img/transformation.jpg)
 
 ### `scripts/model.py` — 訓練與預測共用的核心模組
 
@@ -169,6 +177,8 @@ python scripts/eval_train.py <learnings_dir>
 ```
 
 載入 `model.pt` 對整個 `train/` 與 `validation/` 進行批次評估，驗證類別索引一致、驗證集 ≥ 100 張、零資料洩漏，並輸出各類別準確率與混淆矩陣。
+
+![eval_train.py 批次驗證與零洩漏檢查結果](./docs/img/eval_result.png)
 
 ### `scripts/predict.py` — 單張葉片病害推論
 
@@ -299,6 +309,8 @@ Before teaching anything to a model, you want to know what you are feeding it. T
 
 You will quickly notice the classes are unequal: some diseases have far more photos than others. A model trained on that would get lazy and favour the big classes. That is why the next step exists.
 
+![Raw dataset distribution before balancing](./docs/img/distribution_raw.png)
+
 ### `scripts/Augmentation.py` — make new photos out of old ones
 
 ```bash
@@ -310,6 +322,10 @@ Taking more photos of leaves is expensive; tweaking the ones you have is free. A
 
 - **One image:** shows the original next to its 9 variants (flip, rotation, skew, shear, crop, distortion, contrast, blur, projection) and saves them to `-dst` (defaults to `./augmented_directory/` in the current working directory so the source dataset stays clean).
 - **A whole dataset:** copies it to `-dst`, then adds randomly augmented images to the small classes until every class has as many images as the largest one. The dataset is now **balanced**.
+
+![Nine custom data augmentations on a single leaf](./docs/img/augmentation.jpg)
+
+![Balanced class distribution after augmentation](./docs/img/distribution_balanced.png)
 
 ### `scripts/Transformation.py` — help the eye (and the model) see the disease
 
@@ -333,6 +349,8 @@ A raw photo contains a leaf, but also a background, shadows, and noise. This scr
 It also plots a **colour histogram**: how much of each colour the leaf contains. Sick leaves have more brown and yellow than healthy ones.
 
 With `-src`/`-dst`, it applies the chosen transformations (all of them by default) to every image of a folder and saves the results in parallel on all CPU cores.
+
+![PlantCV 7-transform feature extraction grid](./docs/img/transformation.jpg)
 
 ### `scripts/model.py` — the brain, shared by training and prediction
 
@@ -365,6 +383,8 @@ python scripts/eval_train.py <learnings_dir>
 ```
 
 Loads `model.pt` and evaluates the entire `train/` and `validation/` folders, verifying class alignment, ≥ 100 validation images, zero train/validation leakage, per-class accuracy, and a confusion matrix.
+
+![eval_train.py batch validation and leakage report](./docs/img/eval_result.png)
 
 ### `scripts/predict.py` — ask the model
 
