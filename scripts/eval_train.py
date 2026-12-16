@@ -13,6 +13,7 @@ from pathlib import Path
 import torch
 import torchvision.datasets as datasets
 from torch.utils.data import DataLoader
+from tqdm import tqdm
 
 from model import DEVICE, LeafCNN, make_transform
 
@@ -37,10 +38,10 @@ def originals(folder: Path) -> set[tuple[str, str]]:
             if f.is_file() and f.suffix.lower() in EXTS}
 
 
-def predict_all(model, loader):
+def predict_all(model, loader, desc: str = "Evaluating"):
     preds, targets = [], []
     with torch.no_grad():
-        for data, target in loader:
+        for data, target in tqdm(loader, desc=desc, ncols=100, leave=False):
             preds += model(data.to(DEVICE)).argmax(1).cpu().tolist()
             targets += target.tolist()
     return preds, targets
@@ -97,7 +98,7 @@ def main():
     results = {}
     for name, dataset in (("train", train_set), ("validation", val_set)):
         loader = DataLoader(dataset, batch_size=64)
-        preds, targets = predict_all(model, loader)
+        preds, targets = predict_all(model, loader, f"Evaluating {name}")
         acc = sum(p == t for p, t in zip(preds, targets)) / len(targets)
         results[name] = (preds, targets)
         print(f"{name:10} {acc:.2%}  ({len(targets)} images)")
