@@ -15,8 +15,8 @@
 | 文件 | 說明 |
 | :--- | :--- |
 | [`docs/walkthrough.md`](./docs/walkthrough.md) | 完整技術導讀：數學原理、CIE-LAB 去背、`LeafCNN` 架構推導與答辯 Q&A（中／英） |
-| [`docs/GUIDE.md`](./docs/GUIDE.md) | 從零實作逐步指南：各階段工具、概念與避坑建議（中／英） |
-| [`docs/EVALUATION.md`](./docs/EVALUATION.md) | 42 評分與答辯驗收指令清單 |
+| [`docs/tutorial.md`](./docs/tutorial.md) | 從零實作逐步指南：各階段工具、概念與避坑建議（中／英） |
+| [`docs/evaluation.md`](./docs/evaluation.md) | 42 評分與答辯驗收指令清單 |
 | [`docs/en.subject.pdf`](./docs/en.subject.pdf) | 官方題目規範（Version 1.00） |
 
 ---
@@ -211,8 +211,8 @@ Leaffliction looks at a photo of an apple or grape leaf and tells you which dise
 | Document | Description |
 | :--- | :--- |
 | [`docs/walkthrough.md`](./docs/walkthrough.md) | Full technical walkthrough: math, CIE-LAB masking, `LeafCNN` architecture & defense Q&A (ZH / EN) |
-| [`docs/GUIDE.md`](./docs/GUIDE.md) | Step-by-step build roadmap, tools & pitfalls (ZH / EN) |
-| [`docs/EVALUATION.md`](./docs/EVALUATION.md) | Peer-evaluation & defense test checklist |
+| [`docs/tutorial.md`](./docs/tutorial.md) | Step-by-step build roadmap, tools & pitfalls (ZH / EN) |
+| [`docs/evaluation.md`](./docs/evaluation.md) | Peer-evaluation & defense test checklist |
 | [`docs/en.subject.pdf`](./docs/en.subject.pdf) | Official subject specification (Version 1.00) |
 
 ---

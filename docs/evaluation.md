@@ -9,17 +9,13 @@ This checklist summarizes the tests and verification steps required by `docs/en.
 ## 0. Setup, Signature & Norm Check
 
 ### Environment setup
-With `uv` (recommended, Python 3.12):
+With `uv` (recommended — automatically downloads Python 3.12 and creates `.venv` without touching your system Python):
 ```bash
 uv sync --python 3.12
+source .venv/bin/activate   # needed so ./scripts/... uses .venv (or prefix commands with `uv run`)
 ```
-Or with `venv` + `pip`:
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
-```
+> **Fallback (if `uv` is unavailable, requires `python3.12` on the machine):**
+> `python3.12 -m venv .venv && source .venv/bin/activate && pip install --upgrade pip && pip install -r requirements.txt`
 
 ### Verify dataset / learnings signature (mandatory)
 Compare the SHA-1 hash of the learnings `.zip` archive with `signature.txt`:

@@ -89,8 +89,8 @@ Leaffliction/
 ├── .gitignore                    # 已忽略 images/, *.zip, *.pt, augmented_directory/ 等資料集產物
 ├── docs/
 │   ├── walkthrough.md            # 本技術導讀與答辯手冊（中／英）
-│   ├── GUIDE.md                  # 從零實作逐步指南（中／英）
-│   ├── EVALUATION.md             # 42 評分與答辯驗收指令清單
+│   ├── tutorial.md                  # 從零實作逐步指南（中／英）
+│   ├── evaluation.md             # 42 評分與答辯驗收指令清單
 │   └── en.subject.pdf            # 官方題目規範手冊（Version 1.00）
 └── scripts/
     ├── Distribution.py           # Part 1：依植物種類分組繪製長條圖與圓餅圖
@@ -389,7 +389,7 @@ $$\mu_c = \frac{1}{N}\sum_{i=1}^{N} x_{i,c}, \qquad \sigma_c = \sqrt{\frac{1}{N}
 - [x] **修復核心執行期 Bug**：統一 `Transformation.py` 的 `-disease` 鍵名並補上 `RuntimeError` 防護；修正 `train.py` 的 `create_masked_dataset(Path(args.trans))`；修正 `Augmentation.py` 單圖重複呼叫隨機增強與 `n > 9` 多輪平衡問題。
 - [x] **完整對齊 Subject 規範**：更名為 `Augmentation.py`（預設 `augmented_directory`）；`Distribution.py` 依植物種類獨立繪圖；`train.py <dir>` 一鍵訓練並打包 `.zip`；`predict.py <image>` 並排顯示原圖＋去背圖與預測類別。
 - [x] **驗證準確率突破 90%**：實測於 **1,442 張未見驗證圖達 `96.12%`（每類 $\ge 94\%$）**。
-- [x] **倉庫清理與依賴匯出**：已移除 `MEMO_*.md`、`GUIDE.md`、`CLAUDE.md`、`scripts/test.py`、`src/` 雜檔，並補齊 `requirements.txt` 與 `README.md`。
+- [x] **倉庫清理與依賴匯出**：已移除 `MEMO_*.md`、`tutorial.md`、`CLAUDE.md`、`scripts/test.py`、`src/` 雜檔，並補齊 `requirements.txt` 與 `README.md`。
 
 ### 後續穩定性加固 ✅
 - [x] **腳本可執行權限與倉庫清理**：所有可執行腳本均已設定 `755` 權限，過時審查檔已清除。
@@ -486,8 +486,8 @@ Leaffliction/
 ├── .gitignore                    # Ignores images/, *.zip, *.pt, augmented_directory/
 ├── docs/
 │   ├── walkthrough.md            # Technical walkthrough & defense guide (ZH / EN)
-│   ├── GUIDE.md                  # Step-by-step build roadmap (ZH / EN)
-│   ├── EVALUATION.md             # Peer-evaluation & defense checklist
+│   ├── tutorial.md                  # Step-by-step build roadmap (ZH / EN)
+│   ├── evaluation.md             # Peer-evaluation & defense checklist
 │   └── en.subject.pdf            # Official subject specification (Version 1.00)
 └── scripts/
     ├── Distribution.py           # Part 1: Per-plant bar charts and pie charts
@@ -744,7 +744,7 @@ Saves a self-contained `model.pt` via `torch.save(...)` bundling `state_dict`, `
 - [x] **Runtime Bugs Fixed**: Aligned `-disease` key and added `RuntimeError` handling in `Transformation.py`, wrapped `Path(args.trans)` in `train.py`, fixed single-call `out = func(img)` and multi-turn `n > 9` balancing in `Augmentation.py`.
 - [x] **Full Subject Alignment**: Renamed to `Augmentation.py` (default `augmented_directory`), per-plant figures in `Distribution.py`, one-command `./train.py <dir>` with `.zip` export, and `./predict.py <image>` showing Original + Transformed mask.
 - [x] **$> 90\%$ Validation Proven**: Achieved **96.12% accuracy on 1,442 unseen validation images (every class $\ge 94\%$)**.
-- [x] **Repo Cleaned & Dependencies Exported**: Removed `MEMO_*.md`, `GUIDE.md`, `CLAUDE.md`, `scripts/test.py`, and `src/`; populated `requirements.txt` and `README.md`.
+- [x] **Repo Cleaned & Dependencies Exported**: Removed `MEMO_*.md`, `tutorial.md`, `CLAUDE.md`, `scripts/test.py`, and `src/`; populated `requirements.txt` and `README.md`.
 
 ### Post-Submission Hardening ✅
 - [x] **Executable Bits & Repo Cleanup**: All CLI scripts are `755` executable and obsolete review notes are removed.
