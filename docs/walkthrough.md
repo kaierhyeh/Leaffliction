@@ -327,8 +327,9 @@ $$\mu_c = \frac{1}{N}\sum_{i=1}^{N} x_{i,c}, \qquad \sigma_c = \sqrt{\frac{1}{N}
   - 已支援一鍵式 Subject CLI：`./scripts/train.py <dir>`（整合 `find_classes()` 任意深度類別掃描、切分、僅平衡 `train/`、每 epoch 輸出指標、`make_zip()` 打包）與 `./scripts/predict.py <image>`。
 - **可選進階強化（不影響現有已驗證模型與 `signature.txt`）**：
   1. **極小測試集防呆**：`split_dataset()` 中 `cut = int(len(files) * val_ratio)` 若遇答辯小資料集（單類 $< 5$ 張圖）會切出 `0` 張驗證圖，建議改為 `max(1, int(len(files) * val_ratio))`（當 `len(files) >= 2`）。
-  2. **推論異常保護與安全載入**：`predict.py` 的 `except (OSError, ValueError)` 建議補上 `RuntimeError`；`torch.load(..., weights_only=True)` 可消除 PyTorch 安全提示。
-  3. **模型擴充方向（未來延伸）**：若需挑戰更複雜野外背景資料集，可為 `LeafCNN` 加入 `nn.BatchNorm2d`、`AdaptiveAvgPool2d`、Best Checkpoint 存檔，或微調預訓練 `ResNet18` / `MobileNetV3-Small`。
+  2. **安全載入強化**：`predict.py` 已補齊 `RuntimeError` 與 `KeyError` 異常攔截；若需消除 PyTorch 安全提示，可另於 `torch.load()` 加上 `weights_only=True`。
+  3. **訓練輪數與隨機種子穩定化（Per-Class 穩定度）**：目前 `train.py` 的 `main()` 為了兼顧訓練速度預設跑 `5` 個 epoch（`train()` 函式預設為 `10`）且未固定 `torch.manual_seed()`，因此每次重訓整體驗證準確率約落在 `95%–96%`，個別大類（如未經增強的 `Apple_healthy`）偶爾可能略低於 90%。若想讓**所有單一類別**更穩定達 `93%+` 且結果可完全重現，可將 `train(dst, 5)` 調整為 `8–10` 個 epoch 並於訓練前加入 `torch.manual_seed(24)`（註：重訓後須同步更新 `signature.txt`）。
+  4. **模型擴充方向（未來延伸）**：若需挑戰更複雜野外背景資料集，可為 `LeafCNN` 加入 `nn.BatchNorm2d`、`AdaptiveAvgPool2d`、Best Checkpoint 存檔，或微調預訓練 `ResNet18` / `MobileNetV3-Small`。
 
 <br/>
 
@@ -682,8 +683,9 @@ Saves a self-contained `model.pt` via `torch.save(...)` bundling `state_dict`, `
   - All-in-one Subject CLIs (`./scripts/train.py <dir>` with `find_classes()` + per-epoch metrics + `make_zip()`, and `./scripts/predict.py <image>`) are implemented and verified.
 - **Optional Future Polish (without altering the signed `.zip`)**:
   1. **Tiny-Dataset Split Guard**: In `split_dataset()`, use `max(1, int(len(files) * val_ratio))` (for `len(files) >= 2`) so classes with `< 5` images during a mini-dataset defense test still appear in `validation/`.
-  2. **Hardened Inference**: Catch `RuntimeError` alongside `(OSError, ValueError)` in `predict.py` and pass `weights_only=True` to `torch.load()`.
-  3. **Model Scaling**: For harder in-the-wild backgrounds, add `nn.BatchNorm2d`, `AdaptiveAvgPool2d`, best-val checkpointing, or fine-tune a pretrained `ResNet18` / `MobileNetV3-Small`.
+  2. **Safe Checkpoint Loading**: `predict.py` already catches `RuntimeError` and `KeyError`; optionally pass `weights_only=True` to `torch.load()` to silence PyTorch's pickle warning.
+  3. **Epoch Count & Reproducible Seeding (Per-Class Stability)**: `train.py`'s `main()` currently runs `5` epochs for fast turnaround (while `train()` defaults to `10`) and omits `torch.manual_seed()`, so fresh runs typically reach `95%–96%` overall with occasional per-class variance (e.g., the unaugmented majority class `Apple_healthy` dipping slightly below 90%). To stabilize **every individual class** at `93%+` and ensure deterministic runs, bump `train(dst, 5)` to `8–10` epochs and set `torch.manual_seed(24)` before training *(note: retraining changes `model.pt`/`.zip`, so regenerate `signature.txt` afterward)*.
+  4. **Model Scaling**: For harder in-the-wild backgrounds, add `nn.BatchNorm2d`, `AdaptiveAvgPool2d`, best-val checkpointing, or fine-tune a pretrained `ResNet18` / `MobileNetV3-Small`.
 
 <br/>
 
